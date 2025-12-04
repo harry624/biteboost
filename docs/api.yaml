@@ -1,0 +1,349 @@
+openapi: 3.0.1
+info:
+  title: BiteBoost API
+  version: 0.2.0
+  description: Local SEO planner, presence scan, competitor keyword discovery, and multi-platform social posting for restaurants.
+paths:
+  /api/seo/boost:
+    post:
+      summary: Build a local SEO plan and Google Business Profile guidance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeoBoostRequest'
+      responses:
+        '200':
+          description: SEO plan generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocalSeoPlan'
+  /api/presence/scan:
+    post:
+      summary: Scan listings for missing data across Google/Yelp/Apple Maps
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PresenceScanRequest'
+      responses:
+        '200':
+          description: Presence scan results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresenceScanResult'
+  /api/competitors/keywords:
+    post:
+      summary: Surface competitor keywords and gaps to target
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompetitorAnalysisRequest'
+      responses:
+        '200':
+          description: Keyword gap analysis
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompetitorAnalysisResult'
+  /api/social/options:
+    post:
+      summary: Generate caption options and hashtag sets for a post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialPostRequest'
+      responses:
+        '200':
+          description: Options generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialPostOptions'
+  /api/social/publish:
+    post:
+      summary: Queue a post to all selected platforms
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialPostPublishRequest'
+      responses:
+        '200':
+          description: Publish acknowledged
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialPostPublishResult'
+components:
+  schemas:
+    RestaurantProfile:
+      type: object
+      required: [name, cuisineType, city]
+      properties:
+        name:
+          type: string
+        cuisineType:
+          type: string
+        city:
+          type: string
+        neighborhood:
+          type: string
+        description:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        website:
+          type: string
+        menuItems:
+          type: array
+          items:
+            type: string
+        categories:
+          type: array
+          items:
+            type: string
+        hours:
+          type: object
+          additionalProperties:
+            type: string
+    SeoBoostRequest:
+      type: object
+      required: [restaurant]
+      properties:
+        restaurant:
+          $ref: '#/components/schemas/RestaurantProfile'
+    WeeklyKeyword:
+      type: object
+      properties:
+        keyword:
+          type: string
+        whyItMatters:
+          type: string
+        suggestedPost:
+          type: string
+        recommendedChannel:
+          type: string
+    GoogleBusinessAdvice:
+      type: object
+      properties:
+        descriptionRewrite:
+          type: string
+        categoryUpdates:
+          type: array
+          items:
+            type: string
+        listingFixes:
+          type: array
+          items:
+            type: string
+        photoIdeas:
+          type: array
+          items:
+            type: string
+    LocalSeoPlan:
+      type: object
+      properties:
+        optimizedDescription:
+          type: string
+        recommendedCategories:
+          type: array
+          items:
+            type: string
+        menuKeywordSuggestions:
+          type: array
+          items:
+            type: string
+        weeklyKeywords:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeeklyKeyword'
+        googleBusinessAdvice:
+          $ref: '#/components/schemas/GoogleBusinessAdvice'
+        quickWins:
+          type: array
+          items:
+            type: string
+    PlatformListing:
+      type: object
+      properties:
+        platform:
+          type: string
+        url:
+          type: string
+        hasHours:
+          type: boolean
+        hasPhone:
+          type: boolean
+        hasAddress:
+          type: boolean
+        hasMenu:
+          type: boolean
+        hasPhotos:
+          type: boolean
+        verified:
+          type: boolean
+    PlatformWarning:
+      type: object
+      properties:
+        platform:
+          type: string
+        severity:
+          type: string
+          description: info | warning | critical
+        message:
+          type: string
+    PresenceScanRequest:
+      type: object
+      required: [restaurant]
+      properties:
+        restaurant:
+          $ref: '#/components/schemas/RestaurantProfile'
+        listings:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlatformListing'
+    PresenceScanResult:
+      type: object
+      properties:
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlatformWarning'
+        blockingIssues:
+          type: array
+          items:
+            type: string
+        suggestedFixes:
+          type: array
+          items:
+            type: string
+    CompetitorProfile:
+      type: object
+      properties:
+        name:
+          type: string
+        city:
+          type: string
+        cuisineType:
+          type: string
+        keywords:
+          type: array
+          items:
+            type: string
+        menuItems:
+          type: array
+          items:
+            type: string
+    CompetitorAnalysisRequest:
+      type: object
+      required: [restaurant]
+      properties:
+        restaurant:
+          $ref: '#/components/schemas/RestaurantProfile'
+        competitors:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompetitorProfile'
+    CompetitorAnalysisResult:
+      type: object
+      properties:
+        competitorKeywords:
+          type: array
+          items:
+            type: string
+        missingKeywords:
+          type: array
+          items:
+            type: string
+        recommendedAngles:
+          type: array
+          items:
+            type: string
+        landingPageIdeas:
+          type: array
+          items:
+            type: string
+    SocialPostRequest:
+      type: object
+      required: [restaurant]
+      properties:
+        restaurant:
+          $ref: '#/components/schemas/RestaurantProfile'
+        baseText:
+          type: string
+        photoUrl:
+          type: string
+        eventType:
+          type: string
+        platforms:
+          type: array
+          description: Platforms to target; defaults to Instagram, Facebook, TikTok, GBP, Yelp and WeChat when relevant.
+          items:
+            type: string
+    SocialPostOptions:
+      type: object
+      properties:
+        captionOptions:
+          type: array
+          items:
+            type: string
+        hashtagSets:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+        eventVersions:
+          type: array
+          items:
+            type: string
+        recommendedPlatforms:
+          type: array
+          items:
+            type: string
+    SocialPostPublishRequest:
+      type: object
+      required: [restaurant, caption]
+      properties:
+        restaurant:
+          $ref: '#/components/schemas/RestaurantProfile'
+        caption:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        platforms:
+          type: array
+          items:
+            type: string
+        photoUrl:
+          type: string
+    SocialPostPublishResult:
+      type: object
+      properties:
+        caption:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        postedPlatforms:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          description: queued | sent
